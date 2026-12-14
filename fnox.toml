@@ -1,16 +1,30 @@
+# ── NodeWarden: written by `mise run vault:standardize` (nodewarden repo) ──
+# vm-uncloud's secrets live in NodeWarden, the joeblew999 vault; only their names are here.
+#   provider "shared"  = folder "Shared"  (secrets several projects use)
+#   provider "project" = folder "Projects/vm-uncloud"  (this project's own)
+# Add or change a value: mise run vault:set NAME   (in the nodewarden repo)
+# Commands that need them get them through fnox: fnox exec -- <command>
+# ──────────────────────────────────────────────────────────────────────────
+
 # fnox secrets contract for vm-uncloud.
 #
-# Secret VALUES live in the macOS keychain (service: "fnox"); this file is just
-# the pointer table mapping env-var names → keychain item names. Safe to commit.
+# This file is just the pointer table mapping env-var names → NodeWarden item
+# names. Safe to commit.
 # `fnox exec -- <cmd>` (wrapped by the mise tasks) injects them at run time.
 #
-# These names match the existing keychain items shared across repos (see
+# These names match the item names shared across repos (see
 # joeblew999/vm-servers) — they ARE the cross-repo contract, do not rename:
 #   - HCLOUD_TOKEN          : read natively by `hcloud` AND the tofu hcloud provider
 #   - CLOUDFLARE_API_TOKEN  : read natively by the tofu cloudflare provider; also
 #                             derives the R2 S3 creds for remote state (scripts/r2.nu)
 # The providers read these straight from the environment — no extra wiring.
 
+
+[providers.shared]
+# Secrets several projects use: the "Shared" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Shared"
 
 [providers.project]
 # This project's own secrets: the "Projects/vm-uncloud" folder in NodeWarden.
@@ -36,7 +50,7 @@ HETZNER_ROBOT_PASSWORD = { provider = "project", value = "HETZNER_ROBOT_PASSWORD
 # ai:ask only — Anthropic key for the yoke LLM driver. Optional (if-missing ignore).
 ANTHROPIC_API_KEY     = { provider = "project", value = "ANTHROPIC_API_KEY" }
 # win-kvm R2 snapshot transit only. aws-cli reads AWS_* natively, so expose the
-# same R2 keychain items under both names (matches vm-servers). Optional.
+# same R2 items under both names (matches vm-servers). Optional.
 R2_ACCESS_KEY_ID      = { provider = "project", value = "R2_ACCESS_KEY_ID" }
 R2_SECRET_ACCESS_KEY  = { provider = "project", value = "R2_SECRET_ACCESS_KEY" }
 AWS_ACCESS_KEY_ID     = { provider = "project", value = "R2_ACCESS_KEY_ID" }
