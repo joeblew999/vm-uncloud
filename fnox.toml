@@ -11,30 +11,39 @@
 #                             derives the R2 S3 creds for remote state (scripts/r2.nu)
 # The providers read these straight from the environment — no extra wiring.
 
-[providers.keychain]
-type = "keychain"
-service = "fnox"
+
+[providers.project]
+# This project's own secrets: the "Projects/vm-uncloud" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Projects/vm-uncloud"
 
 [secrets]
-HCLOUD_TOKEN          = { provider = "keychain", value = "HCLOUD_TOKEN" }
-CLOUDFLARE_API_TOKEN  = { provider = "keychain", value = "CLOUDFLARE_API_TOKEN" }
+HCLOUD_TOKEN          = { provider = "project", value = "HCLOUD_TOKEN" }
+CLOUDFLARE_API_TOKEN  = { provider = "shared", value = "CLOUDFLARE_API_TOKEN" }
 # Used to build the R2 endpoint and to derive R2 S3 creds from the CF token
 # (token id = access key, sha256(token) = secret). No separate R2 token needed.
-CLOUDFLARE_ACCOUNT_ID = { provider = "keychain", value = "CLOUDFLARE_ACCOUNT_ID" }
+CLOUDFLARE_ACCOUNT_ID = { provider = "shared", value = "CLOUDFLARE_ACCOUNT_ID" }
 # win-kvm only — read natively by `vultr-cli` for Vultr Bare Metal provisioning.
 # Optional: absent until you run win-kvm; scripts use `fnox exec --if-missing ignore`.
-VULTR_API_KEY         = { provider = "keychain", value = "VULTR_API_KEY" }
+VULTR_API_KEY         = { provider = "project", value = "VULTR_API_KEY" }
 # Hetzner Robot (dedicated/Robot) Webservice — HTTP Basic auth for the dedicated
 # price feed (scripts/prices-refresh-hetzner-dedicated.nu → robot-ws.your-server.de). SEPARATE
 # from HCLOUD_TOKEN: create a web-service user at robot.hetzner.com → Settings →
 # "Web service and app settings". Optional (if-missing ignore) until you run it.
-HETZNER_ROBOT_USER     = { provider = "keychain", value = "HETZNER_ROBOT_USER" }
-HETZNER_ROBOT_PASSWORD = { provider = "keychain", value = "HETZNER_ROBOT_PASSWORD" }
+HETZNER_ROBOT_USER     = { provider = "project", value = "HETZNER_ROBOT_USER" }
+HETZNER_ROBOT_PASSWORD = { provider = "project", value = "HETZNER_ROBOT_PASSWORD" }
 # ai:ask only — Anthropic key for the yoke LLM driver. Optional (if-missing ignore).
-ANTHROPIC_API_KEY     = { provider = "keychain", value = "ANTHROPIC_API_KEY" }
+ANTHROPIC_API_KEY     = { provider = "project", value = "ANTHROPIC_API_KEY" }
 # win-kvm R2 snapshot transit only. aws-cli reads AWS_* natively, so expose the
 # same R2 keychain items under both names (matches vm-servers). Optional.
-R2_ACCESS_KEY_ID      = { provider = "keychain", value = "R2_ACCESS_KEY_ID" }
-R2_SECRET_ACCESS_KEY  = { provider = "keychain", value = "R2_SECRET_ACCESS_KEY" }
-AWS_ACCESS_KEY_ID     = { provider = "keychain", value = "R2_ACCESS_KEY_ID" }
-AWS_SECRET_ACCESS_KEY = { provider = "keychain", value = "R2_SECRET_ACCESS_KEY" }
+R2_ACCESS_KEY_ID      = { provider = "project", value = "R2_ACCESS_KEY_ID" }
+R2_SECRET_ACCESS_KEY  = { provider = "project", value = "R2_SECRET_ACCESS_KEY" }
+AWS_ACCESS_KEY_ID     = { provider = "project", value = "R2_ACCESS_KEY_ID" }
+AWS_SECRET_ACCESS_KEY = { provider = "project", value = "R2_SECRET_ACCESS_KEY" }
+
+# Added when the global secret list was removed (each repo lists its own):
+BW_CLIENTID = { provider = "shared", value = "BW_CLIENTID" }
+BW_CLIENTSECRET = { provider = "shared", value = "BW_CLIENTSECRET" }
+BW_SESSION = { provider = "keychain", value = "BW_SESSION" }
+GITHUB_TOKEN = { provider = "shared", value = "GITHUB_TOKEN" }
