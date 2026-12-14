@@ -5,7 +5,7 @@
 # without a token — the exact failure seen in web sessions. If the environment
 # provides GITHUB_TOKEN, hand it to mise so installs are authenticated.
 #
-# Store/rotate that token in OrangeVault and expose it to the session via the
+# Store/rotate that token in NodeWarden (the vault) and expose it to the session via the
 # environment config (or a fine-grained read-only PAT) — see docs/DEVCONTAINERS.md.
 set -euo pipefail
 
@@ -29,7 +29,7 @@ if command -v mise >/dev/null 2>&1; then
   mise trust "${CLAUDE_PROJECT_DIR:-$PWD}" || true
   # Soft-fail: a missing/invalid GITHUB_TOKEN shouldn't BLOCK the session — surface
   # the fix instead (most tools come from github:/aqua:, which need the token).
-  mise install || echo "session-start: mise install failed — set GITHUB_TOKEN (OrangeVault / env config); see docs/DEVCONTAINERS.md"
+  mise install || echo "session-start: mise install failed — set GITHUB_TOKEN (env config); see docs/DEVCONTAINERS.md"
 else
   echo "session-start: mise not found on PATH" >&2
 fi

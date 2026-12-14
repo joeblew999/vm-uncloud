@@ -62,7 +62,6 @@ And the tasks, by namespace (`mise tasks` for the full list):
 | `dev:*` | ephemeral remote **dev** node — compile/test on a box that matches the deploy target |
 | `win:*` · `win-kvm:*` | ephemeral **Windows** desktop node (Cloud TCG / bare-metal KVM) |
 | `gui:*` · `xs:*` | the web status board + its event bus |
-| `registry:*` · `ov-admin:*` | publish live service URLs into OrangeVault; admin client |
 | `secrets:*` | tokens → keychain |
 | `state:*` · `r2:*` | move tofu state into Cloudflare R2 (durable, lockable) |
 | `caddy:*` | front external (non-container) hosts through the ingress |
@@ -73,8 +72,8 @@ And the tasks, by namespace (`mise tasks` for the full list):
 | `vultr:*` | Vultr bare-metal lifecycle (the `win-kvm` provider) |
 
 Status, honestly: `cluster:*`, `recipe:*`, `arm:*`, `prices:*`, `gui:*` are
-exercised. `dev:*` works; `win:*` (TCG) works; **`win-kvm:*`, `registry:*`, and
-`dev-win` are scaffolded** — they need a live run to verify (flagged in their
+exercised. `dev:*` works; `win:*` (TCG) works; **`win-kvm:*` and `dev-win` are
+scaffolded** — they need a live run to verify (flagged in their
 sections below). Everything is nushell so it's OS-neutral and CI parse-checks it.
 
 ## Config — `tofu/terraform.tfvars`
@@ -202,8 +201,7 @@ mise run uncloud:dev:build     # rsync the repo to the node + run its `mise run 
 mise run uncloud:dev:release   # build + docker + GitHub release, on the node
 ```
 
-Dev secrets come from a dedicated [OrangeVault](https://github.com/joeblew999/orangevault)
-account via fnox (`dev:secrets:set` → `dev:secrets:check`).
+Secrets inside the dev container are not wired up yet (NodeWarden is the vault).
 
 ## Windows desktops (`win:*`)
 
@@ -223,23 +221,6 @@ mise run win:down         # snapshot THEN destroy → stops billing; win:up rest
 (Vultr BM) — scaffolded, needs `VULTR_API_KEY` + a first live run. Vultr BM has no
 hot-snapshot, so `win-kvm:down` loses state today; for state-preserving on-demand
 Windows, use `win-batch` (Hetzner snapshot).
-
-## Service registry
-
-When a recipe deploys, `recipe:deploy` can record its public URL in OrangeVault as a
-Bitwarden login item, so any repo with the orangevault fnox provider resolves it by
-name — no bespoke discovery. DNS gives the address; OrangeVault gives the catalog +
-the secrets DNS can't.
-
-- name `vmu/<context>/<service>` (e.g. `vmu/hetzner/moltis`), `uri` = the live URL.
-- Opt in with `VMU_REGISTRY=1`; best-effort and self-guarding (no creds → no-op,
-  never breaks a deploy). **Experimental** — exercise the manual `registry:publish`/
-  `registry:list`/`registry:remove` tasks once before turning on auto-publish.
-
-```toml
-# a consumer project's fnox.toml
-MOLTIS_URL = { provider = "orangevault", value = "vmu/hetzner/moltis/uri" }
-```
 
 ## State, prices, GUI
 
