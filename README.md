@@ -14,7 +14,7 @@ thing you install is [`mise`](https://mise.jdx.dev) — it provides every other 
 including the `uc` CLI.
 
 Runs **upstream** uncloud (v0.20, binary `uc`) and upstream images — no forks. One
-tool, one provisioning idiom (OpenTofu + `fnox` keychain secrets), one cost ledger.
+tool, one provisioning idiom (OpenTofu + secrets from NodeWarden via `fnox`), one cost ledger.
 
 ## Quickstart
 
@@ -23,13 +23,13 @@ You need a Cloudflare zone + API token (`Zone:DNS:Edit`) and a Hetzner project +
 ```bash
 mise install                                             # all tools, incl. the uc CLI
 cp tofu/terraform.tfvars.example tofu/terraform.tfvars   # domain, cloudflare_zone_id, ssh_key_name
-mise run secrets:set                                     # tokens -> macOS keychain (via fnox)
+mise run secrets:set                                     # tokens -> NodeWarden (the vault fnox reads)
 mise run cluster:up                                      # Hetzner box + wildcard DNS + cluster
 mise run cluster:deploy                                  # deploy compose.yaml
 mise run cluster:down                                    # destroy everything
 ```
 
-Secrets live in the keychain, never on disk. TLS is one `*.<domain>` wildcard cert
+Secrets live in NodeWarden, never on disk. TLS is one `*.<domain>` wildcard cert
 via Cloudflare DNS-01, so any subdomain just works. `cluster:up` runs `uc machine
 init` under a PTY + retry, so it works headless (CI, agents) too.
 
@@ -62,7 +62,7 @@ And the tasks, by namespace (`mise tasks` for the full list):
 | `dev:*` | ephemeral remote **dev** node — compile/test on a box that matches the deploy target |
 | `win:*` · `win-kvm:*` | ephemeral **Windows** desktop node (Cloud TCG / bare-metal KVM) |
 | `gui:*` · `xs:*` | the web status board + its event bus |
-| `secrets:*` | tokens → keychain |
+| `secrets:*` | tokens → NodeWarden |
 | `state:*` · `r2:*` | move tofu state into Cloudflare R2 (durable, lockable) |
 | `caddy:*` | front external (non-container) hosts through the ingress |
 | `turso:*` | the turso/libSQL recipe — see [`recipes/turso`](recipes/turso) |
@@ -235,7 +235,7 @@ mise run gui:up           # web status board -> http://127.0.0.1:8080  (gui:down
 `state/prices-*.jsonl`, one live catalog per class, each owned by a refresh task
 (`prices:refresh:hetzner-cloud` from the hcloud API; `:hetzner-dedicated` and
 `:hetzner-auction` from the Robot API, needing `HETZNER_ROBOT_USER`/`_PASSWORD` in
-the keychain). Dedicated has two worlds: new-order (64 GB ≈ €187/mo) vs the auction
+NodeWarden). Dedicated has two worlds: new-order (64 GB ≈ €187/mo) vs the auction
 floor (used, 64 GB ≈ €46/mo). `tofu` reads `HCLOUD_TOKEN` via fnox — verify infra
 with `fnox exec -- hcloud server list`, not bare `hcloud`.
 

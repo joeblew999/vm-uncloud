@@ -1,4 +1,4 @@
-# Secrets never live on disk — they come from fnox/keychain.
+# Secrets never live on disk — they come from NodeWarden via fnox.
 .env
 *.tfvars
 *.auto.tfvars

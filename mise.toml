@@ -6,7 +6,7 @@
 #        mise run cluster:deploy           -> uncloud deploy compose.yaml
 #        mise run cluster:down             -> tofu destroy (server + DNS records, clean)
 #
-# Secrets come from fnox (keychain) -> mise tasks. Never hand-edit a .env / .tfvars file.
+# Secrets come from NodeWarden via fnox -> mise tasks. Never hand-edit a .env / .tfvars file.
 
 
 [tools]
@@ -61,7 +61,7 @@ HTTP_NU_ADDR = "latest"
 XS_ADDR      = "latest"
 XS_STORE     = "{{config_root}}/state/xs.store"
 
-# win-kvm (Vultr Bare Metal). VULTR_API_KEY lives in the keychain (fnox); the
+# win-kvm (Vultr Bare Metal). VULTR_API_KEY lives in NodeWarden (fnox); the
 # rest are non-secret selections — override in mise.local.toml. Enumerate with
 # `vultr-cli regions list` / `plans list` (BM, >=6c) / `os list` / `ssh-key list`.
 VULTR_LABEL      = "win-kvm"
@@ -71,7 +71,7 @@ VULTR_OS_ID      = "latest"   # Ubuntu 24.04 x64
 VULTR_SSH_KEY_ID = ""
 
 # R2 snapshot-transit (win-kvm state preservation). Set in mise.local.toml after
-# `mise run r2:bootstrap`; R2_ACCESS_KEY_ID/SECRET live in the keychain.
+# `mise run r2:bootstrap`; R2_ACCESS_KEY_ID/SECRET live in NodeWarden.
 R2_ENDPOINT = ""
 R2_BUCKET   = ""
 
@@ -93,7 +93,7 @@ run = "nu scripts/cluster-setup.nu"
 
 # ---------------------------------------------------------------------------
 # Lifecycle — every task is wrapped in `fnox exec` so HCLOUD_TOKEN and
-# CLOUDFLARE_API_TOKEN are injected from the keychain (never disk); the tofu
+# CLOUDFLARE_API_TOKEN are injected from NodeWarden (never disk); the tofu
 # providers and `hcloud` read them straight from the environment.
 # ---------------------------------------------------------------------------
 [tasks."cluster:up"]
@@ -324,7 +324,7 @@ run = "fnox exec --if-missing ignore -- nu connect/viewer-open.nu"
 # ---------------------------------------------------------------------------
 # win-kvm — KVM-fast Windows on bare metal (Vultr BM). Hetzner Cloud has no
 # /dev/kvm, so interactive Windows that's too slow on win-batch (TCG) goes here.
-# Needs VULTR_API_KEY (keychain) + VULTR_REGION/PLAN/OS_ID/SSH_KEY_ID (mise.local).
+# Needs VULTR_API_KEY (NodeWarden) + VULTR_REGION/PLAN/OS_ID/SSH_KEY_ID (mise.local).
 #   win-kvm:up → win-kvm:ip → win-kvm:init → win-kvm:deploy → win:rdp → win-kvm:down
 # (rdp/viewer reuse the win: tasks with WIN_PROVIDER=vultr — see below.)
 # ---------------------------------------------------------------------------
@@ -558,12 +558,12 @@ run = "fnox exec --if-missing ignore -- nu --mcp --config mcp/init.nu"
 dir = "{{config_root}}"
 
 [tasks."ai:ask"]
-description = "One LLM turn over the control plane. Usage: mise run ai:ask -- 'are any nodes running?'. Needs ANTHROPIC_API_KEY in keychain."
+description = "One LLM turn over the control plane. Usage: mise run ai:ask -- 'are any nodes running?'. Needs ANTHROPIC_API_KEY in NodeWarden."
 run = "fnox exec --if-missing ignore -- yoke --provider anthropic --model claude-sonnet-4-5 --tools nu --config mcp/init.nu"
 dir = "{{config_root}}"
 
 # ---------------------------------------------------------------------------
-# Secrets — one-time keychain population. Run these once per machine.
+# Secrets — store the tokens in NodeWarden once; every machine reads them there.
 #   mise run secrets:set   then paste each token.
 # ---------------------------------------------------------------------------
 [tasks."vultr:dashboard"]
@@ -571,15 +571,14 @@ description = "Open the Vultr API-keys dashboard page in your browser (to copy y
 run = "nu scripts/open.nu 'https://my.vultr.com/settings/#settingsapi'"
 
 [tasks."vultr:onboard"]
-description = "Onboard Vultr: opens the API dashboard, then sets + validates VULTR_API_KEY in the keychain (+ ssh/region picks)"
+description = "Onboard Vultr: opens the API dashboard, then stores + validates VULTR_API_KEY in NodeWarden (+ ssh/region picks)"
 run = "nu scripts/vultr-onboard.nu"
 
 [tasks."secrets:set"]
-description = "Seed HCLOUD_TOKEN + CLOUDFLARE_API_TOKEN in the keychain (skip if already set)"
+description = "Store HCLOUD_TOKEN + CLOUDFLARE_API_TOKEN in NodeWarden (skips any already set)"
 run = """
-echo "These are shared keychain items (service: fnox). If 'fnox get' shows a value, you're done."
-fnox get HCLOUD_TOKEN >/dev/null 2>&1         && echo "HCLOUD_TOKEN: already set"         || fnox set -p keychain HCLOUD_TOKEN
-fnox get CLOUDFLARE_API_TOKEN >/dev/null 2>&1 && echo "CLOUDFLARE_API_TOKEN: already set" || fnox set -p keychain CLOUDFLARE_API_TOKEN
+fnox get HCLOUD_TOKEN >/dev/null 2>&1         && echo "HCLOUD_TOKEN: already set"         || mise run -q vault:set HCLOUD_TOKEN
+fnox get CLOUDFLARE_API_TOKEN >/dev/null 2>&1 && echo "CLOUDFLARE_API_TOKEN: already set" || mise run -q vault:set CLOUDFLARE_API_TOKEN
 """
 
 # ── ARM (cax) capacity: check availability + secure boxes before they sell out ─

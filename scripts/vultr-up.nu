@@ -6,7 +6,7 @@
 # node; KVM comes from the windows-kvm recipe's /dev/kvm device.
 #
 # NEEDS (in mise.local.toml / fnox):
-#   VULTR_API_KEY (keychain), VULTR_REGION, VULTR_PLAN (>=6c BM), VULTR_OS_ID
+#   VULTR_API_KEY (NodeWarden), VULTR_REGION, VULTR_PLAN (>=6c BM), VULTR_OS_ID
 #   (Ubuntu 24.04), VULTR_SSH_KEY_ID. List options: `vultr-cli regions/plans/os list`.
 #
 # Vultr BM is async (IP assigned after a few min). This creates it and prints

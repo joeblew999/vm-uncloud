@@ -11,12 +11,12 @@ if ($env.R2_BUCKET | is-empty) {
 
 let probe = (^fnox get R2_ACCESS_KEY_ID | complete)
 if $probe.exit_code != 0 {
-    print -e "R2_ACCESS_KEY_ID missing in keychain — `fnox set -p keychain R2_ACCESS_KEY_ID`."
+    print -e "R2_ACCESS_KEY_ID missing in NodeWarden — `mise run vault:set R2_ACCESS_KEY_ID`."
     exit 1
 }
 let probe2 = (^fnox get R2_SECRET_ACCESS_KEY | complete)
 if $probe2.exit_code != 0 {
-    print -e "R2_SECRET_ACCESS_KEY missing in keychain — `fnox set -p keychain R2_SECRET_ACCESS_KEY`."
+    print -e "R2_SECRET_ACCESS_KEY missing in NodeWarden — `mise run vault:set R2_SECRET_ACCESS_KEY`."
     exit 1
 }
 

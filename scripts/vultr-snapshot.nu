@@ -10,7 +10,7 @@
 # mountpoint with `docker volume inspect`. Verify on first real win-kvm run.
 #
 # Needs: R2_ENDPOINT, R2_BUCKET (mise.local.toml) + R2_ACCESS_KEY_ID,
-# R2_SECRET_ACCESS_KEY (keychain) — set up via `mise run r2:bootstrap`.
+# R2_SECRET_ACCESS_KEY (NodeWarden) — set up via `mise run r2:bootstrap`.
 
 def main [] {
   for v in ["R2_ENDPOINT" "R2_BUCKET"] {
@@ -18,7 +18,7 @@ def main [] {
   }
   let r2_id = (^fnox get R2_ACCESS_KEY_ID | complete)
   let r2_sec = (^fnox get R2_SECRET_ACCESS_KEY | complete)
-  if $r2_id.exit_code != 0 or $r2_sec.exit_code != 0 { print -e "R2 creds missing in keychain — see r2:bootstrap"; exit 1 }
+  if $r2_id.exit_code != 0 or $r2_sec.exit_code != 0 { print -e "R2 creds not readable from NodeWarden (not stored yet, or locked: mise run vault:unlock) — see r2:bootstrap"; exit 1 }
 
   let label = ($env.VULTR_LABEL? | default "win-kvm")
   let listing = (^fnox exec --if-missing ignore -- vultr-cli bare-metal list -o json | from json)

@@ -13,7 +13,7 @@ terraform {
 }
 
 # Tokens are read from the environment (HCLOUD_TOKEN, CLOUDFLARE_API_TOKEN),
-# injected by `fnox exec` from the keychain. No token args here on purpose —
+# injected by `fnox exec` from NodeWarden. No token args here on purpose —
 # keeps secrets out of state/vars and matches the cross-repo fnox contract.
 provider "hcloud" {}
 

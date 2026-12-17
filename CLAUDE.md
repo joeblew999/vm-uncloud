@@ -1,7 +1,7 @@
 # Context for Claude Code — vm-uncloud
 
 The **single home for all our Hetzner deployments**, via [uncloud](https://github.com/psviderski/uncloud).
-One tool, one provisioning idiom (tofu + `fnox` keychain secrets), one cost
+One tool, one provisioning idiom (tofu + secrets from NodeWarden via `fnox`), one cost
 ledger. Supersedes the old `vm-servers` repo (don't add a parallel lifecycle —
 everything is an uncloud recipe or a thin mise task over uncloud/tofu/hcloud).
 
@@ -40,7 +40,10 @@ everything is an uncloud recipe or a thin mise task over uncloud/tofu/hcloud).
    (Verified on uncloud#386: `| cat` does NOT help, a PTY does.) Drop the wrapper
    if uncloud ships a `--plain`/`--no-tui` path.
 3. **Moltis** needs `MOLTIS_NO_TLS=true` with `MOLTIS_BEHIND_PROXY=true`.
-4. `fnox set` ALWAYS with `-p keychain` (else plaintext into `fnox.toml`).
+4. Secrets live in NodeWarden, the joeblew999 vault (folder `Projects/vm-uncloud`,
+   shared ones in `Shared`); `fnox.toml` lists their names only. Store or replace
+   one with `mise run vault:set NAME` (a script passes the value in `VAULT_VALUE`);
+   never `fnox set` and never the macOS keychain.
    `tofu` reads `HCLOUD_TOKEN`/`CLOUDFLARE_API_TOKEN` from env via `fnox exec` —
    verify infra with `fnox exec -- hcloud ...`, not bare `hcloud`.
 5. Run `cluster:up`/`cluster:down` from a REAL terminal (TTY). `mise run ci` before committing.

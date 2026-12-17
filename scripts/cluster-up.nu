@@ -3,7 +3,7 @@
 # server into an Uncloud machine over SSH. Idempotent — re-running reconciles.
 #
 # Tokens (HCLOUD_TOKEN, CLOUDFLARE_API_TOKEN) are injected by `fnox exec` from
-# the keychain; the tofu providers read them straight from the environment.
+# NodeWarden; the tofu providers read them straight from the environment.
 # SSH key comes from tofu (var ssh_private_key_file, set in terraform.tfvars).
 
 use r2.nu *

@@ -24,7 +24,7 @@ def main [
   if ($user | is-empty) or ($pass | is-empty) {
     print -e "✗ Robot web-service credentials not set (HETZNER_ROBOT_USER / HETZNER_ROBOT_PASSWORD)."
     print -e "  Create a web-service user: robot.hetzner.com -> Settings -> 'Web service and app settings'."
-    print -e "  Then: fnox set --global -p keychain HETZNER_ROBOT_USER ; fnox set --global -p keychain HETZNER_ROBOT_PASSWORD"
+    print -e "  Then: mise run vault:set HETZNER_ROBOT_USER ; mise run vault:set HETZNER_ROBOT_PASSWORD"
     exit 1
   }
 

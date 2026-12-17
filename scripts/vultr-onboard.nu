@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 # HIL onboarding for the win-kvm / Vultr path. This DOES the work — it runs the
-# interactive `fnox set -p keychain` for any missing token (like secrets:set),
+# interactive `mise run vault:set` for any missing token (like secrets:set),
 # validates the Vultr key against the API, then enumerates the non-secret picks.
 # Idempotent: already-set items are skipped. Run interactively:
 #   mise run vultr:onboard      (opens the API dashboard, sets+validates the key)
@@ -9,7 +9,7 @@ def has-secret [name: string] {
   (do { ^fnox get $name } | complete).exit_code == 0
 }
 
-# Set a keychain secret if missing — invokes fnox's interactive prompt, then
+# Store a secret in NodeWarden if missing — vault:set's hidden prompt, then
 # confirms it landed. Returns true if the secret is set afterwards.
 def ensure-secret [name: string] {
   if (has-secret $name) {
@@ -17,9 +17,9 @@ def ensure-secret [name: string] {
     return true
   }
   print $"  → setting ($name) — paste the value at the prompt:"
-  ^fnox set -p keychain $name
+  ^mise run -q vault:set $name
   if (has-secret $name) {
-    print $"  ✓ ($name) stored in keychain"
+    print $"  ✓ ($name) stored in NodeWarden"
     true
   } else {
     print -e $"  ✗ ($name) still not set"
@@ -56,7 +56,7 @@ def main [] {
     print "  ✓ key accepted by Vultr"
   } else {
     print -e "  ✗ Vultr rejected the key (wrong value, or your IP isn't allow-listed)."
-    print -e "    fix it: `fnox set -p keychain VULTR_API_KEY`, then re-run onboard."
+    print -e "    fix it: `mise run vault:set VULTR_API_KEY`, then re-run onboard."
     exit 1
   }
   print ""
