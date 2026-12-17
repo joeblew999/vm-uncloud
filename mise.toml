@@ -20,8 +20,8 @@ hcloud   = "latest"
 # the gRPC proxy format changed, so CLI + all cluster machines must be the same
 # major — upgrade while no cluster is running, or re-init.
 "github:psviderski/uncloud" = "latest"
-# fnox — the secret client every task uses (`fnox exec`/`fnox get` inject keychain
-# secrets). Pinned so `mise install` provides it automatically. Without this it
+# fnox — the secret client every task uses (`fnox exec`/`fnox get` inject secrets
+# from NodeWarden). Pinned so `mise install` provides it automatically. Without this it
 # had to be installed out-of-band.
 "fnox" = "latest"
 # nushell — pinned so `mise install` provides the `nu` every script + the CI parse

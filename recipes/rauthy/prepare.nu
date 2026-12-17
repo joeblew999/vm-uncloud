@@ -48,8 +48,12 @@ def main [] {
 
   # Rauthy ENC_KEYS format: "<keyId>/<base64-32-byte-key>". The id is a short
   # stable label (matches Rauthy's 16-char examples); ENC_KEY_ACTIVE names it.
-  let enc_id = (secret "VMU_RAUTHY_ENC_KEY_ID" 16)
+  # The key is read FIRST: when an item is missing, fnox reads one whose name
+  # contains the one asked for, and VMU_RAUTHY_ENC_KEY sits inside
+  # VMU_RAUTHY_ENC_KEY_ID. Asked second, a first deploy would get the id back
+  # as the key.
   let enc_key = (secret-b64 "VMU_RAUTHY_ENC_KEY" 32)
+  let enc_id = (secret "VMU_RAUTHY_ENC_KEY_ID" 16)
 
   # ── Declarative bootstrap (clients/roles/groups) ─────────────────────────
   let bs_file = $"($env.FILE_PWD)/bootstrap.nuon"

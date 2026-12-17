@@ -4,7 +4,8 @@
 # seeds it on first boot.
 #
 # Secrets are NOT written here — prepare.nu GENERATES a stable 64-char secret
-# per client (persisted in the fnox keychain) and prints it, so you never
+# per client (kept in NodeWarden as VMU_RAUTHY_CLIENT_<id>; list that name in
+# fnox.toml [profiles.recipes.secrets] when you add a client) and prints it, so you never
 # commit a secret and never hit Rauthy's exactly-64-char validation by hand.
 #
 # Delete this file (or empty the lists) to bootstrap nothing but the admin.

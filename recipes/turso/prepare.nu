@@ -47,7 +47,7 @@ def main [] {
 
   let creds = (r2-derive)          # { AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION }
   let endpoint = (r2-endpoint)
-  # JWT auth: get-or-create the Ed25519 keypair (persisted in the keychain) and
+  # JWT auth: get-or-create the Ed25519 keypair (kept in NodeWarden) and
   # publish the public key so every request needs a token. `turso:token` prints
   # the client token. This is why exposing db.<domain> publicly is safe.
   let keys = (ensure-keys)

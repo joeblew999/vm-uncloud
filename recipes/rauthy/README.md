@@ -24,9 +24,10 @@ production DB Rauthy imports them on first boot.
 
 You never write a secret here. `prepare.nu` **generates** a stable 64-char secret
 per client (exactly 64 — Rauthy validates with `constant_time_eq_64`; longer
-stores but never matches), persists it in the fnox keychain
-(`VMU_RAUTHY_CLIENT_<id>`), and prints it once. Consumers read it from the
-keychain — the same cross-repo secret contract as every other vm-uncloud secret.
+stores but never matches), stores it in NodeWarden (`VMU_RAUTHY_CLIENT_<id>`,
+folder `Projects/vm-uncloud`; list each new client's name in fnox.toml
+`[profiles.recipes.secrets]` first), and prints it once. Consumers read it from
+NodeWarden — the same cross-repo secret contract as every other vm-uncloud secret.
 
 How it flows: `prepare.nu` (reads `bootstrap.nuon`, gens secrets, emits
 `BOOTSTRAP_CLIENTS/ROLES/GROUPS` JSON env) → `rauthy-init` writes them into the

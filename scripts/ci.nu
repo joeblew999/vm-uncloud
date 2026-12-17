@@ -36,7 +36,7 @@ def main [] {
 
   # Actually RUN each recipe prepare.nu (parse alone misses runtime errors like
   # literal parens in interpolated strings). Must exit 0 and print valid JSON.
-  # VMU_SECRET_DRY keeps it from touching the keychain.
+  # VMU_SECRET_DRY keeps it from touching NodeWarden.
   print "==> recipe prepare.nu"
   for f in (glob recipes/*/prepare.nu) {
     let r = (with-env { DOMAIN: "ci.example.com", VMU_SECRET_DRY: "1" } { ^nu $f } | complete)

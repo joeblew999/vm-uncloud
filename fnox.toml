@@ -61,3 +61,32 @@ BW_CLIENTID = { provider = "shared", value = "BW_CLIENTID", env = false }
 BW_CLIENTSECRET = { provider = "shared", value = "BW_CLIENTSECRET", env = false }
 BW_SESSION = { provider = "keychain", value = "BW_SESSION", env = false }
 GITHUB_TOKEN = { provider = "shared", value = "GITHUB_TOKEN" }
+
+# ── Recipe secrets: generated once by a recipe, then reused on every deploy ──
+# scripts/secrets.nu (moltis, wordpress, wordpress-galera, imaginary, rauthy) and
+# recipes/turso/auth.nu make each value the first time and store it with
+# `mise run vault:set NAME`; every later deploy reads it back, so DB passwords,
+# encryption keys and the turso keypair stay the same. A deploy that can't read
+# NodeWarden stops instead of making a new one. They sit in a profile of their own
+# so a plain `fnox exec` (tofu, hcloud, uc) is not handed them; the scripts read
+# one at a time with `fnox -P recipes get NAME`.
+# A recipe that needs a new name lists it here first; a rauthy client added to
+# recipes/rauthy/bootstrap.nuon needs item VMU_RAUTHY_CLIENT_<id> (the key left of
+# "=" must be an env-var name, so upper-case it there). Keep new names from
+# containing each other: when an item is missing, fnox reads one whose name
+# contains the one asked for.
+# This replaces the gitignored fnox.secrets.toml, which nothing reads any more.
+[profiles.recipes.secrets]
+VMU_MOLTIS_TOKEN               = { provider = "project", value = "VMU_MOLTIS_TOKEN" }
+VMU_WORDPRESS_DB_PASSWORD      = { provider = "project", value = "VMU_WORDPRESS_DB_PASSWORD" }
+VMU_WORDPRESS_DB_ROOT_PASSWORD = { provider = "project", value = "VMU_WORDPRESS_DB_ROOT_PASSWORD" }
+VMU_IMAGINARY_API_KEY          = { provider = "project", value = "VMU_IMAGINARY_API_KEY" }
+VMU_RAUTHY_ADMIN_PASSWORD      = { provider = "project", value = "VMU_RAUTHY_ADMIN_PASSWORD" }
+VMU_RAUTHY_ENC_KEY             = { provider = "project", value = "VMU_RAUTHY_ENC_KEY" }
+VMU_RAUTHY_ENC_KEY_ID          = { provider = "project", value = "VMU_RAUTHY_ENC_KEY_ID" }
+VMU_RAUTHY_HQL_RAFT            = { provider = "project", value = "VMU_RAUTHY_HQL_RAFT" }
+VMU_RAUTHY_HQL_API             = { provider = "project", value = "VMU_RAUTHY_HQL_API" }
+VMU_RAUTHY_CLIENT_WORKER_CLIENT = { provider = "project", value = "VMU_RAUTHY_CLIENT_worker-client" }
+VMU_TURSO_JWT_PRIV             = { provider = "project", value = "VMU_TURSO_JWT_PRIV" }
+VMU_TURSO_JWT_PUB              = { provider = "project", value = "VMU_TURSO_JWT_PUB" }
+VMU_TURSO_JWT_TOKEN            = { provider = "project", value = "VMU_TURSO_JWT_TOKEN" }

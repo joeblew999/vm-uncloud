@@ -25,7 +25,8 @@ caddy/external.caddyfile
 # Local scratch.
 .DS_Store
 
-# Generated per-app secret pointers (values live in the keychain).
+# Obsolete: the recipes' secret pointers, read until 2026-12. Those secrets are
+# listed in fnox.toml [profiles.recipes.secrets] now; a local copy can go.
 fnox.secrets.toml
 
 # xs event store (binary; regenerated at runtime by gui:up / xs:serve).

@@ -194,7 +194,9 @@ Verified: no token / bad token → **401**, signed token → **200**.
 > stays overlay-internal — never reachable from the public endpoint.
 
 Rotating the keypair invalidates every client's token, so it's generated once and
-kept stable in the keychain (like the other persisted secrets).
+kept stable in NodeWarden (like the other persisted secrets). A deploy that
+can't read NodeWarden, or finds only some of the three items, stops rather than
+make a new keypair.
 
 ## Read-scale / multi-region (single-writer)
 
