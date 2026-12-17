@@ -57,7 +57,7 @@ AWS_ACCESS_KEY_ID     = { provider = "project", value = "R2_ACCESS_KEY_ID" }
 AWS_SECRET_ACCESS_KEY = { provider = "project", value = "R2_SECRET_ACCESS_KEY" }
 
 # Added when the global secret list was removed (each repo lists its own):
-BW_CLIENTID = { provider = "shared", value = "BW_CLIENTID" }
-BW_CLIENTSECRET = { provider = "shared", value = "BW_CLIENTSECRET" }
-BW_SESSION = { provider = "keychain", value = "BW_SESSION" }
+BW_CLIENTID = { provider = "shared", value = "BW_CLIENTID", env = false }
+BW_CLIENTSECRET = { provider = "shared", value = "BW_CLIENTSECRET", env = false }
+BW_SESSION = { provider = "keychain", value = "BW_SESSION", env = false }
 GITHUB_TOKEN = { provider = "shared", value = "GITHUB_TOKEN" }
