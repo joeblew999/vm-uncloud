@@ -21,12 +21,9 @@ hcloud   = "latest"
 # major — upgrade while no cluster is running, or re-init.
 "github:psviderski/uncloud" = "latest"
 # fnox — the secret client every task uses (`fnox exec`/`fnox get` inject keychain
-# secrets). Pinned so `mise install` provides it automatically; same version the
-# orangevault repo uses. Without this it had to be installed out-of-band.
+# secrets). Pinned so `mise install` provides it automatically. Without this it
+# had to be installed out-of-band.
 "fnox" = "latest"
-# orangevault-cli — auto-provisions the dedicated dev/CI OrangeVault account
-# (register + mint API key) for dev:secrets:set. Pure-Rust, multi-OS release.
-"github:joeblew999/orangevault" = "latest"
 # nushell — pinned so `mise install` provides the `nu` every script + the CI parse
 # checks run on (gui/serve.nu, connect/*, scripts/*, recipe prepare.nu).
 "github:nushell/nushell" = "latest"
@@ -75,11 +72,6 @@ VULTR_SSH_KEY_ID = ""
 R2_ENDPOINT = ""
 R2_BUCKET   = ""
 
-# OrangeVault (dev-container secrets). The LIVE vault URL — public, non-secret, so
-# it's defaulted here for zero-config; override in mise.local.toml for your own
-# instance. The dev/CI ACCOUNT creds (email / API key / master password) are secret
-# and live in the keychain — set them with `mise run dev:secrets:set`.
-ORANGEVAULT_DEV_DOMAIN = "https://orangevault.gedw99.workers.dev"
 # SSH keys are NOT set here — they live once in tofu/terraform.tfvars
 # (ssh_key_name + ssh_private_key_file) and flow to the scripts via tofu output.
 
@@ -430,81 +422,6 @@ run = "fnox exec --if-missing ignore -- nu scripts/recipe-deploy.nu dev-windows 
 # (win:snapshot/win:down) on a win-batch node instead of a dev-win node.
 description = "Destroy the Windows dev node (auto-confirmed; guest state is NOT snapshotted)."
 run = "fnox exec --if-missing ignore -- nu scripts/cluster-down.nu --context dev-win --yes"
-
-# dev:secrets — wire the dev containers to OrangeVault (the running Bitwarden-compat
-# vault). The vault URL defaults from $ORANGEVAULT_DEV_DOMAIN; only the dedicated
-# dev/CI ACCOUNT creds need setting. See README (Remote dev) "Secrets via OrangeVault".
-[tasks."dev:secrets:set"]
-description = "Auto-provision the dedicated dev/CI OrangeVault account via orangevault-cli (register + mint API key → keychain). Idempotent."
-shell = "nu -c"
-run = '''
-let server = ($env.ORANGEVAULT_DEV_DOMAIN? | default "https://orangevault.gedw99.workers.dev")
-print "Auto-provisioning the dedicated dev/CI OrangeVault account (NEVER your personal vault)."
-
-# Email — the one human choice (which identity). No mail is sent; any unique
-# address works. Prompt + store if not already in the keychain.
-mut email = (do { ^fnox get ORANGEVAULT_DEV_EMAIL } | complete | if $in.exit_code == 0 { $in.stdout | str trim } else { "" })
-if ($email | is-empty) {
-  $email = (input "dev/CI account email: " | str trim)
-  $email | ^fnox set --global -p keychain ORANGEVAULT_DEV_EMAIL
-}
-
-# Master password — generated + stored if missing (you never type it).
-mut pw = (do { ^fnox get ORANGEVAULT_DEV_MASTER_PASSWORD } | complete | if $in.exit_code == 0 { $in.stdout | str trim } else { "" })
-if ($pw | is-empty) {
-  $pw = (^openssl rand -base64 24 | str trim)
-  $pw | ^fnox set --global -p keychain ORANGEVAULT_DEV_MASTER_PASSWORD
-  print "  ✓ generated ORANGEVAULT_DEV_MASTER_PASSWORD"
-}
-
-$env.OV_SERVER = $server
-$env.OV_EMAIL = $email
-$env.OV_MASTER_PASSWORD = $pw
-
-# register is idempotent (an existing account just continues); then mint the key.
-let reg = (do { ^orangevault-cli register --name "vm-uncloud dev/CI" } | complete)
-if $reg.exit_code == 0 { print "  ✓ registered" } else { print "  • account already exists (continuing)" }
-
-let out = (^orangevault-cli get-apikey | lines)
-let cid = ($out | where {|l| $l | str starts-with "BW_CLIENTID=" } | first | str replace "BW_CLIENTID=" "")
-let csec = ($out | where {|l| $l | str starts-with "BW_CLIENTSECRET=" } | first | str replace "BW_CLIENTSECRET=" "")
-if ($cid | is-empty) or ($csec | is-empty) { print -e "✗ get-apikey returned no key"; exit 1 }
-$cid | ^fnox set --global -p keychain ORANGEVAULT_DEV_BW_CLIENTID
-$csec | ^fnox set --global -p keychain ORANGEVAULT_DEV_BW_CLIENTSECRET
-print "  ✓ stored ORANGEVAULT_DEV_BW_CLIENTID + ORANGEVAULT_DEV_BW_CLIENTSECRET"
-print "Next: mise run dev:secrets:check"
-'''
-
-[tasks."dev:secrets:check"]
-description = "Doctor: verify OrangeVault is reachable, its DOMAIN is correct, and the dev/CI creds are set."
-run = "nu scripts/dev-secrets-check.nu"
-
-# registry — publish "what's live" into OrangeVault so other systems discover it by
-# name (vmu/<context>/<service> with the URL in the `uri` field). recipe deploys
-# auto-publish when VMU_REGISTRY=1 (set it in mise.local.toml once verified); these
-# tasks exercise it manually first. See README (Service registry).
-[tasks."registry:list"]
-description = "List live systems registered in OrangeVault (mise run registry:list [-- --context cluster])."
-run = "nu scripts/registry.nu list"
-
-[tasks."registry:publish"]
-description = "Manually register a live URL: mise run registry:publish -- --context cluster --service moltis --url https://moltis.<domain>"
-run = "nu scripts/registry.nu publish"
-
-[tasks."registry:remove"]
-description = "Remove a registered system: mise run registry:remove -- --context cluster --service moltis"
-run = "nu scripts/registry.nu remove"
-
-# ov-admin — thin ConnectRPC client for orangevault-admin (JSON over HTTP; no
-# binary). Needs ORANGEVAULT_ADMIN_DOMAIN (+ _TOKEN for non-healthz). The admin
-# worker's auth is WIP — verify-on-first-use. See the orangevault-admin repo.
-[tasks."ov-admin:healthz"]
-description = "Ping orangevault-admin (ConnectRPC Healthz)."
-run = "nu scripts/ov-admin.nu healthz"
-
-[tasks."ov-admin:list-users"]
-description = "List users via orangevault-admin (needs ORANGEVAULT_ADMIN_TOKEN)."
-run = "nu scripts/ov-admin.nu list-users"
 
 # ── r2 (Cloudflare R2 — snapshot transit bucket for win-kvm) ────────────────
 [tasks."r2:bootstrap"]
