@@ -91,8 +91,8 @@ def main [] {
     print "  ✓ R2 creds set"
   } else {
     print "  make an R2 API token: Cloudflare dashboard → R2 → Manage API Tokens, then:"
-    let ans = (input "  set R2 creds now? [y/N] ")
-    if (($ans | str downcase) == "y") {
+    let answer = (input "  set R2 creds now? [y/N] ")
+    if (($answer | str downcase) == "y") {
       ensure-secret "R2_ACCESS_KEY_ID" | ignore
       ensure-secret "R2_SECRET_ACCESS_KEY" | ignore
       print "  (also set R2_ENDPOINT / R2_BUCKET in mise.local.toml — see `mise run r2:bootstrap`)"
